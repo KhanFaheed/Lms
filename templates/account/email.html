@@ -1,0 +1,87 @@
+{% extends "layout.html" %}
+{% load i18n %}
+{% load account %}
+
+{% block title %}{% trans "Email Addresses" %}{% endblock %}
+
+{% block content %}
+<div class="app-screen max-w-md mx-auto my-6 sm:my-10">
+    <div class="app-card bg-paper rounded-2xl shadow-card ring-1 ring-line p-8 sm:p-10">
+        <div class="text-center mb-8">
+            <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-4 ring-1 ring-brand-500/20">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+                </svg>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink">{% trans "Email Addresses" %}</h1>
+            <p class="mt-2 text-sm text-ink-400">{% trans "Manage the emails linked to your account." %}</p>
+        </div>
+
+        {% if user.emailaddress_set.all %}
+        <form method="post" action="{% url 'account_email' %}" class="space-y-4">
+            {% csrf_token %}
+            {% for emailaddress in user.emailaddress_set.all %}
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-line hover:bg-paper-dim cursor-pointer transition-colors {% if emailaddress.primary %}ring-1 ring-brand-500/30 border-brand-200 bg-brand-50/40{% endif %}">
+                <input type="radio" name="email" value="{{ emailaddress.email }}"
+                       {% if emailaddress.primary or user.emailaddress_set.count == 1 %}checked{% endif %}
+                       class="mt-1 h-4 w-4 border-line text-brand-600 focus:ring-brand-500">
+                <span class="flex-1 min-w-0">
+                    <span class="block text-sm font-medium text-ink truncate">{{ emailaddress.email }}</span>
+                    <span class="mt-1 flex flex-wrap gap-2">
+                        {% if emailaddress.verified %}
+                        <span class="font-mono text-[10px] uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">{% trans "Verified" %}</span>
+                        {% else %}
+                        <span class="font-mono text-[10px] uppercase tracking-wider text-highlighter-700 bg-highlighter-100 px-2 py-0.5 rounded-md">{% trans "Unverified" %}</span>
+                        {% endif %}
+                        {% if emailaddress.primary %}
+                        <span class="font-mono text-[10px] uppercase tracking-wider text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">{% trans "Primary" %}</span>
+                        {% endif %}
+                    </span>
+                </span>
+            </label>
+            {% endfor %}
+
+            <div class="flex flex-col gap-2 pt-2">
+                <button type="submit" name="action_primary"
+                        class="w-full py-3 px-4 bg-brand-600 text-white font-semibold rounded-xl hover:bg-brand-700 transition-all duration-200 shadow-card hover:shadow-lift text-sm">
+                    {% trans "Make Primary" %}
+                </button>
+                <button type="submit" name="action_send"
+                        class="w-full py-3 px-4 border border-line text-ink-600 font-semibold rounded-xl hover:bg-paper-dim hover:text-ink transition-colors text-sm">
+                    {% trans "Re-send Verification" %}
+                </button>
+                <button type="submit" name="action_remove"
+                        class="w-full py-3 px-4 border border-rose-200 text-rose-600 font-semibold rounded-xl hover:bg-rose-50 transition-colors text-sm">
+                    {% trans "Remove" %}
+                </button>
+            </div>
+        </form>
+        {% else %}
+        <p class="text-sm text-ink-400 text-center mb-6">{% trans "You currently have no email addresses configured." %}</p>
+        {% endif %}
+
+        <div class="mt-8 pt-6 border-t border-line">
+            <h2 class="font-display text-lg font-semibold text-ink mb-4">{% trans "Add Email" %}</h2>
+            <form method="post" action="{% url 'account_email' %}" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label for="id_email" class="block text-sm font-medium text-ink-600 mb-1.5">{% trans "Email" %}</label>
+                    <input type="email" name="email" id="id_email" required
+                           placeholder="{% trans 'name@example.com' %}"
+                           class="w-full px-4 py-3 rounded-xl border border-line bg-paper text-ink placeholder-ink-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all duration-200 text-sm">
+                </div>
+                <button type="submit" name="action_add"
+                        class="w-full py-3 px-4 bg-brand-600 text-white font-semibold rounded-xl hover:bg-brand-700 transition-all duration-200 shadow-card hover:shadow-lift text-sm">
+                    {% trans "Add Email" %}
+                </button>
+            </form>
+        </div>
+
+        <p class="mt-8 text-center text-sm text-ink-400">
+            <a href="{% url 'accounts:profile' %}" class="font-semibold text-brand-600 hover:text-brand-700 transition-colors">
+                {% trans "Back to Profile" %}
+            </a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "layout.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "My Profile" %}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    {# Mobile app header #}
+    <div class="mb-5 sm:mb-8">
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">{% trans "My Profile" %}</h1>
+        <p class="text-ink-400 mt-1 text-sm sm:text-base">{% trans "Manage your account settings and preferences" %}</p>
+    </div>
+
+    {# Mobile: identity strip + horizontal chips #}
+    <div class="lg:hidden mb-6">
+        <div class="flex items-center gap-4 mb-4">
+            {% if user.avatar %}
+            <img src="{{ user.avatar.url }}" alt="" class="w-16 h-16 rounded-full object-cover ring-2 ring-brand-100 shrink-0">
+            {% else %}
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-brand-600 to-brand-700 text-paper flex items-center justify-center text-2xl font-display font-bold shrink-0">
+                {{ user.first_name.0|default:user.email.0|upper }}
+            </div>
+            {% endif %}
+            <div class="min-w-0">
+                <h2 class="text-lg font-semibold text-ink truncate">{{ user.get_full_name|default:user.email }}</h2>
+                <p class="text-sm text-ink-400 truncate">{{ user.email }}</p>
+                <span class="inline-flex items-center mt-1.5 px-2 py-0.5 rounded-md font-mono text-[10px] uppercase tracking-wider
+                    {% if user.is_instructor %}bg-brand-50 text-brand-700 ring-1 ring-brand-500/20
+                    {% elif user.is_admin_role %}bg-highlighter-100 text-highlighter-700 ring-1 ring-highlighter-300/70
+                    {% else %}bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500/20{% endif %}">
+                    {% for g in user.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}Student{% endfor %}
+                </span>
+            </div>
+        </div>
+        <nav class="chip-scroll -mx-4 px-4" aria-label="{% trans 'Account sections' %}">
+            <a href="{% url 'accounts:profile' %}" class="shrink-0 inline-flex items-center px-4 py-2.5 rounded-full text-sm font-semibold text-brand-700 bg-brand-50 ring-1 ring-brand-500/20">{% trans "Profile" %}</a>
+            <a href="{% url 'accounts:profile_edit' %}" class="shrink-0 inline-flex items-center px-4 py-2.5 rounded-full text-sm font-medium text-ink-600 bg-paper ring-1 ring-line">{% trans "Edit" %}</a>
+            <a href="{% url 'account_email' %}" class="shrink-0 inline-flex items-center px-4 py-2.5 rounded-full text-sm font-medium text-ink-600 bg-paper ring-1 ring-line">{% trans "Email" %}</a>
+            <a href="{% url 'account_change_password' %}" class="shrink-0 inline-flex items-center px-4 py-2.5 rounded-full text-sm font-medium text-ink-600 bg-paper ring-1 ring-line">{% trans "Password" %}</a>
+            <a href="{% url 'home' %}#courses" class="shrink-0 inline-flex items-center px-4 py-2.5 rounded-full text-sm font-medium text-ink-600 bg-paper ring-1 ring-line">{% trans "Courses" %}</a>
+        </nav>
+    </div>
+
+    <div class="grid lg:grid-cols-4 gap-6 lg:gap-8">
+        <aside class="hidden lg:block lg:col-span-1">
+            <div class="bg-paper rounded-2xl shadow-card ring-1 ring-line p-6 sticky top-24">
+                <div class="text-center mb-6">
+                    {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="{{ user.get_full_name }}" class="w-24 h-24 rounded-full mx-auto object-cover ring-4 ring-brand-100">
+                    {% else %}
+                    <div class="w-24 h-24 rounded-full mx-auto bg-gradient-to-br from-brand-600 to-brand-700 text-paper flex items-center justify-center text-3xl font-display font-bold">
+                        {{ user.first_name.0|default:user.email.0|upper }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="text-center mb-6">
+                    <h2 class="text-xl font-semibold text-ink">{{ user.get_full_name|default:user.email }}</h2>
+                    <p class="text-sm text-ink-400 mt-1">{{ user.email }}</p>
+                    <span class="inline-flex items-center mt-2 px-2.5 py-0.5 rounded-md font-mono text-[10px] uppercase tracking-wider
+                        {% if user.is_instructor %}bg-brand-50 text-brand-700 ring-1 ring-brand-500/20
+                        {% elif user.is_admin_role %}bg-highlighter-100 text-highlighter-700 ring-1 ring-highlighter-300/70
+                        {% else %}bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500/20{% endif %}">
+                        {% for g in user.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}Student{% endfor %}
+                    </span>
+                </div>
+                <nav class="space-y-1 border-t border-line pt-4">
+                    <a href="{% url 'accounts:profile' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-brand-600 bg-brand-50">{% trans "Profile" %}</a>
+                    <a href="{% url 'accounts:profile_edit' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-600 hover:bg-paper-dim hover:text-ink transition-colors">{% trans "Edit Profile" %}</a>
+                    <a href="{% url 'account_email' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-600 hover:bg-paper-dim hover:text-ink transition-colors">{% trans "Email Addresses" %}</a>
+                    <a href="{% url 'account_change_password' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-600 hover:bg-paper-dim hover:text-ink transition-colors">{% trans "Change Password" %}</a>
+                    <a href="{% url 'home' %}#courses" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-600 hover:bg-paper-dim hover:text-ink transition-colors">{% trans "Browse Courses" %}</a>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="lg:col-span-3 space-y-4 sm:space-y-6">
+            <div class="bg-paper rounded-2xl shadow-card ring-1 ring-line p-5 sm:p-8">
+                <h2 class="text-base sm:text-lg font-semibold text-ink mb-5 sm:mb-6">{% trans "Account Information" %}</h2>
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="py-3 border-b border-line sm:border-0 sm:py-0">
+                        <dt class="text-xs sm:text-sm text-ink-400 mb-1">{% trans "Full Name" %}</dt>
+                        <dd class="text-ink font-medium text-sm sm:text-base">{{ user.get_full_name|default:"—" }}</dd>
+                    </div>
+                    <div class="py-3 border-b border-line sm:border-0 sm:py-0">
+                        <dt class="text-xs sm:text-sm text-ink-400 mb-1">{% trans "Email" %}</dt>
+                        <dd class="text-ink font-medium text-sm sm:text-base break-all">{{ user.email }}</dd>
+                    </div>
+                    <div class="py-3 border-b border-line sm:border-0 sm:py-0">
+                        <dt class="text-xs sm:text-sm text-ink-400 mb-1">{% trans "Phone" %}</dt>
+                        <dd class="text-ink font-medium text-sm sm:text-base">{{ user.phone_number|default:"—" }}</dd>
+                    </div>
+                    <div class="py-3 border-b border-line sm:border-0 sm:py-0">
+                        <dt class="text-xs sm:text-sm text-ink-400 mb-1">{% trans "Groups" %}</dt>
+                        <dd class="text-ink font-medium text-sm sm:text-base">{% for g in user.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd>
+                    </div>
+                    <div class="py-3 border-b border-line sm:border-0 sm:py-0">
+                        <dt class="text-xs sm:text-sm text-ink-400 mb-1">{% trans "Member Since" %}</dt>
+                        <dd class="text-ink font-medium text-sm sm:text-base">{{ user.date_joined|date:"F j, Y" }}</dd>
+                    </div>
+                    <div class="py-3 sm:py-0">
+                        <dt class="text-xs sm:text-sm text-ink-400 mb-1">{% trans "Last Login" %}</dt>
+                        <dd class="text-ink font-medium text-sm sm:text-base">{{ user.last_login|date:"F j, Y H:i"|default:"—" }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            {% if user.bio %}
+            <div class="bg-paper rounded-2xl shadow-card ring-1 ring-line p-5 sm:p-8">
+                <h2 class="text-base sm:text-lg font-semibold text-ink mb-3 sm:mb-4">{% trans "About Me" %}</h2>
+                <p class="text-ink-600 whitespace-pre-wrap text-sm sm:text-base">{{ user.bio }}</p>
+            </div>
+            {% endif %}
+
+            <div class="flex flex-col gap-3 pt-2 sm:pt-4 sm:flex-row sm:border-t sm:border-line">
+                <a href="{% url 'accounts:profile_edit' %}"
+                   class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3.5 bg-brand-600 text-white text-sm font-semibold rounded-xl hover:bg-brand-700 active:bg-brand-800 transition-all duration-200 shadow-card hover:shadow-lift min-h-[48px]">
+                    {% trans "Edit Profile" %}
+                </a>
+                <a href="{% url 'account_change_password' %}"
+                   class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3.5 border border-line text-ink-600 text-sm font-semibold rounded-xl hover:bg-paper-dim hover:text-ink transition-colors min-h-[48px]">
+                    {% trans "Change Password" %}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

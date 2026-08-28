@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#FAFAFA">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="description" content="{% block meta_description %}Recorded lectures, notes, and tests — learn at your own pace with {{ site_name }}.{% endblock %}">
+    <title>{% block title %}LMS{% endblock %} | {{ site_name }}</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: {
+                            DEFAULT: '#FAFAFA',
+                            dim: '#F4F4F5',
+                        },
+                        ink: {
+                            DEFAULT: '#09090B',
+                            600: '#3F3F46',
+                            400: '#71717A',
+                        },
+                        line: '#E4E4E7',
+                        brand: {
+                            50:  '#FEF2F2',
+                            100: '#FEE2E2',
+                            200: '#FECACA',
+                            400: '#F87171',
+                            500: '#EF4444',
+                            600: '#DC2626',
+                            700: '#C40000',
+                            900: '#7F1D1D',
+                            950: '#450A0A',
+                        },
+                        highlighter: {
+                            100: '#FEF3C7',
+                            300: '#FDE047',
+                            500: '#EAB308',
+                            600: '#CA8A04',
+                            700: '#A16207',
+                        },
+                    },
+                    fontFamily: {
+                        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
+                    boxShadow: {
+                        card: '0 1px 2px 0 rgba(9,9,11,0.04), 0 1px 0 0 rgba(9,9,11,0.03)',
+                        lift: '0 12px 24px -8px rgba(196,0,0,0.18)',
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <style>
+        [x-cloak] { display: none !important; }
+
+        html { background: #FAFAFA; }
+
+        /* Safe areas + app-like body */
+        body {
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+
+        /* iOS: prevent zoom on focus */
+        @media (max-width: 639px) {
+            input, select, textarea { font-size: 16px !important; }
+        }
+
+        /* HTMX indicator */
+        .htmx-indicator { display: none; }
+        .htmx-request .htmx-indicator,
+        .htmx-request.htmx-indicator { display: inline-flex; }
+        .htmx-request .htmx-hide { display: none; }
+        .htmx-swapping { opacity: 0; transform: translateY(4px); transition: all 150ms cubic-bezier(0.4,0,0.2,1); }
+        .htmx-settling { opacity: 1; transform: translateY(0); transition: all 150ms cubic-bezier(0.4,0,0.2,1); }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #A1A1AA; }
+
+        .progress-rail {
+            position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60;
+            background: linear-gradient(90deg, #C40000 0%, #FF1A1A 50%, #F59E0B 100%);
+            background-size: 200% 100%;
+            animation: rail-shimmer 5s ease-in-out infinite;
+            padding-top: env(safe-area-inset-top);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .progress-rail { animation: none; }
+        }
+        @keyframes rail-shimmer {
+            0%, 100% { background-position: 0% 0; }
+            50% { background-position: 100% 0; }
+        }
+
+        .rec-dot { animation: rec-pulse 2.2s ease-in-out infinite; }
+        @keyframes rec-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .rec-dot { animation: none; }
+        }
+
+        a:focus-visible, button:focus-visible, input:focus-visible {
+            outline: 2px solid #DC2626;
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        /* Auth / form screens: edge-to-edge on phones */
+        @media (max-width: 639px) {
+            .app-screen {
+                max-width: 100% !important;
+                margin-top: 0 !important;
+                margin-bottom: 0 !important;
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+            }
+            .app-screen > .app-card,
+            .app-screen .app-card {
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                --tw-ring-shadow: 0 0 #0000 !important;
+                border: none;
+                padding-left: 1.25rem !important;
+                padding-right: 1.25rem !important;
+            }
+            .hide-mobile-footer { display: none !important; }
+        }
+
+        /* Horizontal chip scroller (profile nav) */
+        .chip-scroll {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            overscroll-behavior-x: contain;
+            padding-bottom: 2px;
+        }
+        .chip-scroll::-webkit-scrollbar { display: none; }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="flex flex-col min-h-full bg-paper text-ink antialiased font-sans selection:bg-brand-100 selection:text-brand-900"
+      x-data="{ mobileNav: false }"
+      @keydown.escape.window="mobileNav = false">
+
+    <div class="progress-rail" aria-hidden="true"></div>
+
+    <!-- ==================== NAVBAR ==================== -->
+    <header class="sticky top-0 z-50 w-full bg-paper/95 backdrop-blur-md border-b border-line pt-[env(safe-area-inset-top)]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 sm:h-16 gap-3">
+
+                <div class="flex items-center gap-6 min-w-0">
+                    <a href="/" class="flex items-center gap-2 group min-w-0">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center shrink-0">
+                            <svg class="w-9 h-9 sm:w-10 sm:h-10 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 220 220" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="logoRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#FF1A1A"/>
+                                        <stop offset="100%" stop-color="#C40000"/>
+                                    </linearGradient>
+                                </defs>
+                                <rect width="220" height="220" rx="42" fill="url(#logoRed)"/>
+                                <g fill="white">
+                                    <rect x="35" y="38" width="150" height="22" rx="11"/>
+                                    <path d="M185 50 L120 50 L45 175 L75 175 L135 65 L185 65 Z"/>
+                                    <rect x="105" y="95" width="75" height="20" rx="10"/>
+                                    <rect x="90" y="145" width="90" height="20" rx="10"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <span class="text-lg sm:text-xl font-bold tracking-tight truncate">
+                            <span class="text-brand-600">7</span><span class="text-ink">English</span>
+                        </span>
+                    </a>
+
+                    <nav class="hidden md:flex items-center gap-1">
+                        <a href="{% url 'home' %}#courses"
+                           class="px-3.5 py-2 text-sm font-medium text-ink-600 hover:text-ink hover:bg-paper-dim rounded-lg transition-colors">
+                            Browse courses
+                        </a>
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'accounts:profile' %}"
+                           class="px-3.5 py-2 text-sm font-medium text-ink-600 hover:text-ink hover:bg-paper-dim rounded-lg transition-colors">
+                            My learning
+                        </a>
+                        {% endif %}
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                    {% if user.is_authenticated %}
+                        {% if user.is_staff %}
+                        <a href="{% url 'admin:index' %}"
+                           class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono font-semibold uppercase tracking-wide text-highlighter-700 bg-highlighter-100 border border-highlighter-300/70 rounded-md hover:bg-highlighter-300/40 transition-colors">
+                            <span class="w-1.5 h-1.5 rounded-full bg-highlighter-600"></span>
+                            {% if user.is_admin_role %}Admin{% elif user.is_instructor %}Instructor{% elif user.is_employee %}Staff{% else %}Staff{% endif %}
+                        </a>
+                        {% endif %}
+
+                        <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                            <button type="button" @click="open = !open"
+                                    class="flex items-center gap-2 p-1 sm:pl-1.5 sm:pr-2.5 rounded-full hover:bg-paper-dim ring-1 ring-line transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 min-h-[44px] min-w-[44px] sm:min-w-0 sm:min-h-0 justify-center sm:justify-start"
+                                    aria-label="Account menu">
+                                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-600 to-brand-700 text-paper flex items-center justify-center text-xs font-display font-semibold shadow-sm">
+                                    {{ user.first_name.0|default:user.email.0|upper }}
+                                </div>
+                                <span class="hidden sm:block text-xs font-medium text-ink-600 max-w-[100px] truncate">
+                                    {{ user.first_name|default:user.email }}
+                                </span>
+                                <svg class="hidden sm:block w-3.5 h-3.5 text-ink-400 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                </svg>
+                            </button>
+
+                            <div x-show="open" x-cloak
+                                 x-transition:enter="transition ease-out duration-150"
+                                 x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
+                                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave="transition ease-in duration-100"
+                                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                 x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
+                                 class="absolute right-0 mt-2 w-[min(15rem,calc(100vw-2rem))] bg-paper rounded-xl shadow-lift ring-1 ring-line py-1.5 z-50 divide-y divide-line">
+                                <div class="px-4 py-3">
+                                    <p class="text-[11px] font-mono uppercase tracking-wide text-ink-400">Signed in as</p>
+                                    <p class="text-sm font-semibold text-ink truncate mt-1">{{ user.get_full_name|default:user.email }}</p>
+                                    <p class="text-xs text-ink-400 truncate">{{ user.email }}</p>
+                                </div>
+                                <div class="py-1">
+                                    <a href="{% url 'accounts:profile' %}" class="flex items-center gap-2.5 px-4 py-3 sm:py-2 text-sm font-medium text-ink-600 hover:bg-paper-dim hover:text-brand-600 transition-colors">My profile</a>
+                                    <a href="{% url 'accounts:profile_edit' %}" class="flex items-center gap-2.5 px-4 py-3 sm:py-2 text-sm font-medium text-ink-600 hover:bg-paper-dim hover:text-brand-600 transition-colors">Edit profile</a>
+                                    {% if user.is_staff %}
+                                    <a href="{% url 'admin:index' %}" class="flex items-center gap-2.5 px-4 py-3 sm:py-2 text-sm font-medium text-ink-600 hover:bg-paper-dim hover:text-brand-600 transition-colors">Admin panel</a>
+                                    {% endif %}
+                                </div>
+                                <div class="py-1">
+                                    <form method="post" action="{% url 'account_logout' %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="flex items-center gap-2.5 w-full px-4 py-3 sm:py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors">Sign out</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                    {% else %}
+                        <a href="{% url 'account_login' %}" class="hidden sm:inline-flex px-4 py-2.5 text-sm font-medium text-ink-600 hover:text-ink hover:bg-paper-dim rounded-lg transition-colors">
+                            Log in
+                        </a>
+                        <a href="{% url 'account_signup' %}" class="inline-flex items-center justify-center px-3.5 sm:px-4 py-2.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 active:bg-brand-900 rounded-xl shadow-card hover:shadow-lift transition-all duration-200 min-h-[44px]">
+                            Get started
+                        </a>
+                    {% endif %}
+
+                    <button type="button" @click="mobileNav = !mobileNav"
+                            class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-ink-600 hover:bg-paper-dim transition-colors focus:outline-none"
+                            :aria-expanded="mobileNav.toString()"
+                            aria-controls="mobile-drawer"
+                            aria-label="Open menu">
+                        <svg x-show="!mobileNav" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                        </svg>
+                        <svg x-show="mobileNav" x-cloak class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile drawer: must NOT live inside backdrop-blur/sticky header (fixed would be clipped) -->
+    <div id="mobile-drawer"
+         x-show="mobileNav" x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="md:hidden fixed inset-0 z-[70]"
+         role="dialog" aria-modal="true" aria-label="Navigation">
+        <div class="absolute inset-0 bg-ink/40" @click="mobileNav = false"></div>
+        <div class="absolute inset-y-0 right-0 w-[min(20rem,88vw)] bg-paper shadow-lift flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+             @click.stop
+             x-show="mobileNav"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="translate-x-full"
+             x-transition:enter-end="translate-x-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="translate-x-0"
+             x-transition:leave-end="translate-x-full">
+            <div class="flex items-center justify-between px-4 h-14 border-b border-line shrink-0">
+                <span class="font-display font-semibold text-ink">Menu</span>
+                <button type="button" @click="mobileNav = false" class="w-11 h-11 inline-flex items-center justify-center rounded-xl hover:bg-paper-dim" aria-label="Close menu">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+                <a href="{% url 'home' %}" @click="mobileNav = false" class="flex items-center gap-3 px-3 py-3.5 rounded-xl text-base font-medium text-ink hover:bg-paper-dim">Home</a>
+                <a href="{% url 'home' %}#courses" @click="mobileNav = false" class="flex items-center gap-3 px-3 py-3.5 rounded-xl text-base font-medium text-ink-600 hover:bg-paper-dim">Browse courses</a>
+                <a href="{% url 'home' %}#paths" @click="mobileNav = false" class="flex items-center gap-3 px-3 py-3.5 rounded-xl text-base font-medium text-ink-600 hover:bg-paper-dim">Learning paths</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'accounts:profile' %}" @click="mobileNav = false" class="flex items-center gap-3 px-3 py-3.5 rounded-xl text-base font-medium text-ink-600 hover:bg-paper-dim">My profile</a>
+                <a href="{% url 'accounts:profile_edit' %}" @click="mobileNav = false" class="flex items-center gap-3 px-3 py-3.5 rounded-xl text-base font-medium text-ink-600 hover:bg-paper-dim">Edit profile</a>
+                <a href="{% url 'account_change_password' %}" @click="mobileNav = false" class="flex items-center gap-3 px-3 py-3.5 rounded-xl text-base font-medium text-ink-600 hover:bg-paper-dim">Change password</a>
+                    {% if user.is_staff %}
+                    <a href="{% url 'admin:index' %}" @click="mobileNav = false" class="flex items-center gap-3 px-3 py-3.5 rounded-xl text-base font-medium text-highlighter-700 bg-highlighter-100">Admin panel</a>
+                    {% endif %}
+                <div class="pt-3 mt-2 border-t border-line">
+                    <form method="post" action="{% url 'account_logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="w-full text-left px-3 py-3.5 rounded-xl text-base font-medium text-rose-600 hover:bg-rose-50">Sign out</button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="pt-4 mt-2 border-t border-line space-y-2">
+                    <a href="{% url 'account_login' %}" @click="mobileNav = false" class="block w-full text-center py-3.5 text-sm font-semibold text-ink-600 border border-line rounded-xl hover:bg-paper-dim">Log in</a>
+                    <a href="{% url 'account_signup' %}" @click="mobileNav = false" class="block w-full text-center py-3.5 text-sm font-semibold text-white bg-brand-600 rounded-xl shadow-card">Get started</a>
+                </div>
+                {% endif %}
+            </nav>
+        </div>
+    </div>
+
+    <!-- ==================== ALERT MESSAGES ==================== -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-4 sm:mt-6">
+        <div class="space-y-3">
+            {% for message in messages %}
+            <div class="flex items-start sm:items-center justify-between gap-3 px-4 py-3.5 rounded-xl border-l-[3px] bg-paper text-sm font-medium shadow-card
+                {% if message.tags == 'success' %}border-l-emerald-600 text-ink
+                {% elif message.tags == 'error' %}border-l-brand-600 text-ink
+                {% elif message.tags == 'warning' %}border-l-highlighter-600 text-ink
+                {% else %}border-l-ink-400 text-ink{% endif %} ring-1 ring-line"
+                x-data="{ show: true }" x-show="show" x-transition>
+
+                <div class="flex items-start sm:items-center gap-3 min-w-0">
+                    {% if message.tags == 'success' %}
+                    <svg class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5 sm:mt-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                    {% elif message.tags == 'error' %}
+                    <svg class="w-5 h-5 text-brand-600 shrink-0 mt-0.5 sm:mt-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" /></svg>
+                    {% else %}
+                    <svg class="w-5 h-5 text-highlighter-600 shrink-0 mt-0.5 sm:mt-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" /></svg>
+                    {% endif %}
+                    <span class="break-words">{{ message }}</span>
+                </div>
+
+                <button type="button" @click="show = false" class="text-ink-400 hover:text-ink p-2 -mr-1 rounded-lg shrink-0 min-h-[44px] min-w-[44px] inline-flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-grow {% block main_class %}max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10 pb-24 md:pb-10{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block full_width_content %}{% endblock %}
+
+    <!-- ==================== FOOTER (compact on mobile) ==================== -->
+    <footer class="hide-mobile-footer bg-paper-dim/60 border-t border-line mt-auto mb-0 md:mb-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-16">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-8 lg:gap-12">
+                <div class="col-span-2">
+                    <a href="/" class="flex items-center gap-2.5 mb-4 group">
+                        <div class="w-8 h-8 flex items-center justify-center shrink-0">
+                            <svg class="w-8 h-8" viewBox="0 0 220 220" aria-hidden="true">
+                                <rect width="220" height="220" rx="42" fill="url(#logoRed)"/>
+                                <g fill="white">
+                                    <rect x="35" y="38" width="150" height="22" rx="11"/>
+                                    <path d="M185 50 L120 50 L45 175 L75 175 L135 65 L185 65 Z"/>
+                                    <rect x="105" y="95" width="75" height="20" rx="10"/>
+                                    <rect x="90" y="145" width="90" height="20" rx="10"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <span class="text-base font-display font-semibold text-ink tracking-tight">{{ site_name }}</span>
+                    </a>
+                    <p class="text-sm text-ink-400 max-w-sm leading-relaxed mb-6">
+                        Recorded lectures, downloadable notes, and graded tests — build real skills at your own pace.
+                    </p>
+                </div>
+                <div>
+                    <p class="text-[11px] font-mono font-semibold text-ink uppercase tracking-wider mb-4">Platform</p>
+                    <ul class="space-y-2.5">
+                        <li><a href="{% url 'home' %}#courses" class="text-sm text-ink-400 hover:text-brand-600 transition-colors">All courses</a></li>
+                        <li><a href="{% url 'home' %}#paths" class="text-sm text-ink-400 hover:text-brand-600 transition-colors">Learning paths</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <p class="text-[11px] font-mono font-semibold text-ink uppercase tracking-wider mb-4">Account</p>
+                    <ul class="space-y-2.5">
+                        {% if user.is_authenticated %}
+                        <li><a href="{% url 'accounts:profile' %}" class="text-sm text-ink-400 hover:text-brand-600 transition-colors">My learning</a></li>
+                        {% else %}
+                        <li><a href="{% url 'account_login' %}" class="text-sm text-ink-400 hover:text-brand-600 transition-colors">Sign in</a></li>
+                        <li><a href="{% url 'account_signup' %}" class="text-sm text-ink-400 hover:text-brand-600 transition-colors">Register</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div>
+                    <p class="text-[11px] font-mono font-semibold text-ink uppercase tracking-wider mb-4">Company</p>
+                    <ul class="space-y-2.5">
+                        <li><a href="#" class="text-sm text-ink-400 hover:text-brand-600 transition-colors">Terms of service</a></li>
+                        <li><a href="#" class="text-sm text-ink-400 hover:text-brand-600 transition-colors">Privacy policy</a></li>
+                        <li><a href="#" class="text-sm text-ink-400 hover:text-brand-600 transition-colors">Support</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-line mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p class="text-xs font-mono text-ink-400">&copy; {% now "Y" %} {{ site_name }}. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile copyright (desktop uses full footer) -->
+    <div class="md:hidden border-t border-line bg-paper px-4 py-3 text-center">
+        <p class="text-[11px] font-mono text-ink-400">&copy; {% now "Y" %} {{ site_name }}</p>
+    </div>
+
+    <!-- ==================== MOBILE BOTTOM TAB BAR ==================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-paper/95 backdrop-blur-md border-t border-line pb-[env(safe-area-inset-bottom)]"
+         aria-label="Primary">
+        <div class="grid grid-cols-3 h-14 max-w-lg mx-auto">
+            <a href="{% url 'home' %}"
+               class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-ink-400 hover:text-brand-600 active:text-brand-600 transition-colors">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" /></svg>
+                Home
+            </a>
+            <a href="{% url 'home' %}#courses"
+               class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-ink-400 hover:text-brand-600 active:text-brand-600 transition-colors">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" /></svg>
+                Courses
+            </a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'accounts:profile' %}"
+               class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-ink-400 hover:text-brand-600 active:text-brand-600 transition-colors">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
+                Profile
+            </a>
+            {% else %}
+            <a href="{% url 'account_login' %}"
+               class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-ink-400 hover:text-brand-600 active:text-brand-600 transition-colors">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l3 3m0 0-3 3m3-3H2.25" /></svg>
+                Sign in
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div id="toast-container" class="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-5 right-4 left-4 md:left-auto z-[100] flex flex-col gap-2 max-w-sm md:w-full md:ml-auto pointer-events-none"></div>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

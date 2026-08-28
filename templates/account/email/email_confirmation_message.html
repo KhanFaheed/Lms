@@ -1,0 +1,32 @@
+{% extends "account/email/base_message.html" %}
+{% load account i18n %}
+
+{% block content %}
+{% user_display user as user_display %}
+<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;font-weight:700;text-align:center;color:#09090B;">
+  {% trans "Confirm your email" %}
+</h1>
+<p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#71717A;text-align:center;">
+  {% blocktranslate with site_name=current_site.name %}Hi {{ user_display }}, please confirm your email address to finish creating your {{ site_name }} account.{% endblocktranslate %}
+</p>
+
+{% if code %}
+<p style="margin:0 0 8px;font-size:13px;color:#71717A;text-align:center;">{% trans "Your verification code" %}</p>
+<p style="margin:0;font-size:28px;letter-spacing:0.2em;font-weight:700;text-align:center;color:#09090B;font-family:ui-monospace,monospace;">{{ code }}</p>
+{% else %}
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:8px 0 20px;">
+  <tr>
+    <td align="center">
+      <a href="{{ activate_url }}"
+         style="display:inline-block;background:#DC2626;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:14px 28px;border-radius:12px;">
+        {% trans "Verify email address" %}
+      </a>
+    </td>
+  </tr>
+</table>
+<p style="margin:0;font-size:12px;line-height:1.6;color:#A1A1AA;text-align:center;word-break:break-all;">
+  {% trans "Or copy and paste this link into your browser:" %}<br>
+  <a href="{{ activate_url }}" style="color:#DC2626;text-decoration:underline;">{{ activate_url }}</a>
+</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Sign Out" %}{% endblock %}
+
+{% block content %}
+<div class="app-screen max-w-md mx-auto my-6 sm:my-10">
+    <div class="app-card bg-paper rounded-2xl shadow-card ring-1 ring-line p-8 sm:p-10 text-center">
+        <div class="w-14 h-14 mx-auto mb-6 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center ring-1 ring-rose-500/20">
+            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
+            </svg>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink mb-3">{% trans "Sign Out" %}</h1>
+        <p class="text-sm text-ink-400 leading-relaxed mb-8">{% trans "Are you sure you want to sign out?" %}</p>
+
+        <form method="post" action="{% url 'account_logout' %}" class="space-y-3">
+            {% csrf_token %}
+            {{ redirect_field }}
+            <button type="submit"
+                    class="w-full py-3 px-4 bg-brand-600 text-white font-semibold rounded-xl hover:bg-brand-700 active:bg-brand-800 transition-all duration-200 shadow-card hover:shadow-lift text-sm">
+                {% trans "Sign Out" %}
+            </button>
+            <a href="{% url 'accounts:dashboard_redirect' %}"
+               class="inline-flex items-center justify-center w-full py-3 px-4 border border-line text-ink-600 font-semibold rounded-xl hover:bg-paper-dim hover:text-ink transition-colors text-sm">
+                {% trans "Cancel" %}
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}

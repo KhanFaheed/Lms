@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Verify Your Email Address" %}{% endblock %}
+
+{% block content %}
+<div class="app-screen max-w-md mx-auto my-6 sm:my-10">
+    <div class="app-card bg-paper rounded-2xl shadow-card ring-1 ring-line p-8 sm:p-10 text-center">
+        <div class="w-14 h-14 mx-auto mb-6 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center ring-1 ring-brand-500/20">
+            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+            </svg>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink mb-3">{% trans "Verify Your Email" %}</h1>
+        <p class="text-sm text-ink-400 leading-relaxed mb-4">
+            {% blocktrans %}This area requires a verified email address. We’ve sent you a confirmation link — check your inbox (and spam folder).{% endblocktrans %}
+        </p>
+        <a href="{% url 'account_email' %}"
+           class="inline-flex items-center justify-center w-full py-3 px-4 border border-line text-ink-600 font-semibold rounded-xl hover:bg-paper-dim hover:text-ink transition-colors text-sm">
+            {% trans "Manage Email Addresses" %}
+        </a>
+    </div>
+</div>
+{% endblock %}

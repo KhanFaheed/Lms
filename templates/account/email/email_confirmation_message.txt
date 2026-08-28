@@ -1,0 +1,13 @@
+{% extends "account/email/base_message.txt" %}
+{% load account %}
+{% load i18n %}
+
+{% block content %}{% autoescape off %}{% user_display user as user_display %}{% blocktranslate with site_name=current_site.name %}You're receiving this email because {{ user_display }} registered an account on {{ site_name }}.{% endblocktranslate %}
+
+{% if code %}{% blocktranslate %}Your email verification code is:{% endblocktranslate %}
+
+{{ code }}
+{% else %}{% blocktranslate %}Please confirm your email by opening the link below:{% endblocktranslate %}
+
+{{ activate_url }}
+{% endif %}{% endautoescape %}{% endblock content %}

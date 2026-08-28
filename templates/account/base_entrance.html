@@ -1,0 +1,6 @@
+{% extends "allauth/layouts/entrance.html" %}
+
+{# Remap allauth page `content` into the themed entrance card. #}
+{% block entrance_content %}
+{% block content %}{% endblock content %}
+{% endblock %}

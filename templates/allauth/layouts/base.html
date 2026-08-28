@@ -1,0 +1,5 @@
+{% extends "layout.html" %}
+{% load i18n %}
+
+{# Map allauth's head_title into the site layout title. Child templates fill `content`. #}
+{% block title %}{% block head_title %}{% endblock head_title %}{% endblock %}
